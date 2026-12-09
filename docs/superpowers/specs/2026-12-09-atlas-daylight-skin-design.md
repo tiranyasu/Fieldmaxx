@@ -177,10 +177,15 @@ runs in **GitHub Actions** in a new private repository:
 - A workflow runs `patch.sh` on it and publishes a **GitHub Release** named
   after the APK with `Atlas_N-daylight.apk` attached, ready to download on
   the phone. A failed self-check fails the run and publishes nothing.
-- The keystore and its passwords live only in the repo's Actions secrets
-  (`SKIN_KEYSTORE_B64`, `SKIN_KEYSTORE_PASSWORD`, `SKIN_KEY_ALIAS`,
-  `SKIN_KEY_PASSWORD`). The builder makes the key once, stores it there, and
-  hands the owner one backup copy to keep offline.
+- The keystore and its password live in the private repo itself, at
+  `keys/atlas-daylight.keystore` and `keys/atlas-daylight.pass` (owner's
+  decision, 2026-12-09, replacing Actions secrets: "Only Claude and I are ever
+  going to read it"; this session also could not write Actions secrets). The
+  repo must stay private: anyone who can read it can sign an update phones
+  accept. The owner keeps one backup copy outside the repo. `SKIN_*` env
+  variables still override the repo key if ever set.
+- A push that changes the skin or the patcher rebuilds every APK in `input/`
+  and replaces the files in their releases.
 - `patch.sh` still runs locally too (Linux), for development and tests.
 
 ### 5.4 Behaviour the owner should know
