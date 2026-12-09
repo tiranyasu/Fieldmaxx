@@ -128,9 +128,12 @@ Rules for the skin:
   `<style id="atlas-skin">…</style>` to the page's `<head>` if it isn't there
   yet.
 - It runs on every page load: the script adds `onPageCommitVisible` and
-  `onPageFinished` overrides to Atlas's WebViewClient subclass (found by
-  looking for the class that extends `android/webkit/WebViewClient`, not by
-  name), each calling `SkinLoader` before doing whatever the parent class does.
+  `onPageFinished` overrides to every WebViewClient subclass in Atlas's own
+  package (found by `.super`, not by name; Atlas_6 has two: the main screen
+  `MainActivity$1` and the pop-up window client `MainActivity$Chrome$1`), each
+  calling `SkinLoader` before doing whatever the parent class does.
+  `SkinLoader` only styles pages on `atlasfieldapp.com`, so pop-ups to other
+  sites are untouched.
 - Atlas is a single-page app, so after the first load the style stays put
   across screens.
 
@@ -155,7 +158,7 @@ Rules for the skin:
    key (`atlas-skin/keystore.properties` + keystore, git-ignored; a helper
    makes the key on first run, like Fieldmaxx's `tools/make-release-key.sh`).
 5. **Self-check, and refuse to output an APK if any check fails**: the
-   WebViewClient subclass was found exactly once; no authority or declared
+   at least one WebViewClient subclass was found and hooked; no authority or declared
    permission still carries the old `com.atlasfield.app` prefix; `apksigner verify` passes; the output's package name is the
    new one. The error says which step failed, so a big change in the friend's
    APK stops the script instead of producing a broken app.
