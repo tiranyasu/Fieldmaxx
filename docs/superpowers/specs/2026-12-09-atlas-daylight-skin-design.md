@@ -1,7 +1,7 @@
 # Atlas Daylight skin: a patched copy of a friend's app (design)
 
 Date: 2026-12-09
-Status: draft, waiting for the owner's approval
+Status: approved by the owner 2026-12-09 ("GitHub works, go ahead")
 
 ## 1. Intent and why
 
@@ -163,6 +163,23 @@ Rules for the skin:
 Android build tools come from the same SDK setup Fieldmaxx uses
 (`tools/android-sdk.sh`).
 
+### 5.3a Where it runs: GitHub (owner's decision)
+
+The signing key must survive forever (a lost key means the next skinned APK
+can't install over the last one), and cloud sessions are wiped, so the script
+runs in **GitHub Actions** in a new private repository:
+
+- The owner uploads the friend's new APK into the repo's `input/` folder (from
+  the GitHub website or app, phone included).
+- A workflow runs `patch.sh` on it and publishes a **GitHub Release** named
+  after the APK with `Atlas_N-daylight.apk` attached, ready to download on
+  the phone. A failed self-check fails the run and publishes nothing.
+- The keystore and its passwords live only in the repo's Actions secrets
+  (`SKIN_KEYSTORE_B64`, `SKIN_KEYSTORE_PASSWORD`, `SKIN_KEY_ALIAS`,
+  `SKIN_KEY_PASSWORD`). The builder makes the key once, stores it there, and
+  hands the owner one backup copy to keep offline.
+- `patch.sh` still runs locally too (Linux), for development and tests.
+
 ### 5.4 Behaviour the owner should know
 
 - The skinned copy is a **separate app** on the phone: sign in once; its jobs
@@ -182,11 +199,10 @@ Android build tools come from the same SDK setup Fieldmaxx uses
 
 ## 6. Where it lives
 
-`atlas-skin/` in this repository (owner's only attached repo), on the
-session's development branch: `patch.sh`, `skin/daylight.css`,
-`loader/SkinLoader.java`, a short README, and a page that previews the skin
-against the live Atlas sign-in page. Kept apart from Fieldmaxx's Gradle
-build (not a Gradle module).
+A new private repository, `atlas-daylight-skin`, in the owner's GitHub
+account: `patch.sh`, `skin/daylight.css`, `loader/SkinLoader.java`,
+`.github/workflows/skin.yml`, `input/`, a short README, and tests. This
+design doc stays in Fieldmaxx, where the conversation started.
 
 ## 7. Open inputs and what's left to the builder
 
@@ -194,7 +210,9 @@ build (not a Gradle module).
   job list, job map (top bar, chips with progress underline, progress and
   daylight strips, client's-folder line, Leaflet map, floating Map / locate /
   + buttons), job menu sheet, Settings, Performance (My stats, Leaderboard,
-  Team). Still wanted: the point sheet (tap a marker). Layer 1 and the whole
+  Team), point sheet (status pill, Take photo / Not done, stamp preview,
+  tag chips, comment, photo strip, note, Delete / From gallery / Directions /
+  Edit, Client folder), camera (native, black, confirms §5.4). Layer 1 and the whole
   script don't depend on them. No sign-in by the builder: screenshots only.
 - Left to the builder: the exact smali for the overrides and the helper;
   apktool version; how the preview page is set up; tests for the script
